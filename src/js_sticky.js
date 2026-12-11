@@ -93,7 +93,7 @@
     // reveal tiles as they enter; subtle tint while the gallery is on screen
     const r = wk.getBoundingClientRect();
     const onScreen = r.top < innerHeight * 0.7 && r.bottom > innerHeight * 0.3;
-    if (onScreen) tiles.forEach(t => { if (!t.classList.contains('in') && t.getBoundingClientRect().left < innerWidth * 0.96) t.classList.add('in'); });
+    if (onScreen) tiles.forEach(t => { if (!t.classList.contains('in') && t.getBoundingClientRect().left < innerWidth * 1.02) t.classList.add('in'); });
     wkTint(!flat && r.top <= 1 && r.bottom >= innerHeight - 1 ? WK.cur : -1);
   }
   // Page position at which project k is on screen (and the counter reads k+1)

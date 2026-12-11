@@ -10,7 +10,7 @@
     /* Heading reveals */
     $$('[data-split]').forEach(el => {
       if (el.closest('.reel__head') || el.closest('.wk__intro')) return;
-      const st = { trigger: el, start: 'top 90%' };
+      const st = { trigger: el, start: 'top 95%' };
       if (REDUCE) gsap.from(el, { opacity: 0, duration: 0.5, scrollTrigger: st });
       else gsap.from(el._chars, { yPercent: 118, duration: ENTER, ease: 'expo.out', stagger: 0.016, scrollTrigger: st });
     });
@@ -18,7 +18,7 @@
     if (!REDUCE) $$('.gl').forEach(g => {
       const sec = g.parentElement;
       if (sec.classList.contains('hero') || sec.classList.contains('reel')) return;
-      const st = { trigger: sec, start: 'top 85%' };
+      const st = { trigger: sec, start: 'top 94%' };
       gsap.from($$('span', g), { scaleY: 0, duration: 0.9, ease: 'power3.inOut', stagger: 0.05, scrollTrigger: st });
       gsap.from($$('.reg,.crop', g), { opacity: 0, scale: 0.4, duration: 0.5, ease: 'back.out(2)', stagger: 0.02, delay: 0.4, scrollTrigger: st });
     });
@@ -65,7 +65,7 @@
         .fromTo(reelCover, { yPercent: 101 }, { yPercent: 0, ease: 'power2.inOut', duration: 0.15 }, 0.85);
       return () => { reel.classList.remove('is-light'); };
     });
-    if (!REDUCE) gsap.from($('.reel__title .fit-in')._chars, { yPercent: 118, duration: ENTER, ease: 'expo.out', stagger: 0.025, scrollTrigger: { trigger: reel, start: 'top 80%' } });
+    if (!REDUCE) gsap.from($('.reel__title')._chars, { yPercent: 118, duration: ENTER, ease: 'expo.out', stagger: 0.025, scrollTrigger: { trigger: reel, start: 'top 80%' } });
 
     /* ---- Input → Output: wire draws, panel opens, divider glides to the middle once ---- */
     const wtl = gsap.timeline({ paused: true });
@@ -74,7 +74,7 @@
        .fromTo('.wire__dot', { x: 0 }, { x: () => $('.wire').clientWidth, duration: 0.8, ease: 'power2.inOut' }, 0)
        .from('.io__panel', { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.9, ease: 'power4.inOut' }, 0);
     ioSec._tl = wtl; ioSec.setAttribute('data-play-once', '');
-    if (REDUCE) wtl.progress(1); else ScrollTrigger.create({ trigger: ioSec, start: 'top 75%', once: true, onEnter: () => wtl.play() });
+    if (REDUCE) wtl.progress(1); else ScrollTrigger.create({ trigger: ioSec, start: 'top 85%', once: true, onEnter: () => wtl.play() });
     ScrollTrigger.create({ trigger: panel, start: 'top 45%', once: true, onEnter: ioGlide });
     ScrollTrigger.create({ trigger: panel, start: 'top bottom', once: true, onEnter: () => { loadImg($('.io__out')); loadImg(ioIn); } });
 
@@ -92,16 +92,16 @@
          .set(mPow, { clipPath: 'none' });
     } else gsap.set(mPow, { clipPath: 'none' });
     suite._tl = atl; suite.setAttribute('data-play-once', '');
-    if (!REDUCE) ScrollTrigger.create({ trigger: '.mon', start: 'top 72%', once: true, onEnter: () => { ensureSrc(adv); atl.play(); } });
+    if (!REDUCE) ScrollTrigger.create({ trigger: '.mon', start: 'top 85%', once: true, onEnter: () => { ensureSrc(adv); atl.play(); } });
 
     /* ---- Poster: unrolls from the top, outline type drifts ---- */
     if (!REDUCE) {
       const ptl = gsap.timeline({ paused: true });
-      ptl.fromTo(card, { scaleY: 0.03 }, { scaleY: 1, duration: 1.0, ease: 'expo.out' })
+      ptl.fromTo(card, { scaleY: 0.03 }, { scaleY: 1, duration: 0.8, ease: 'expo.out' })
          .fromTo('.pst__curl', { opacity: 1 }, { opacity: 0, duration: 0.9, ease: 'power2.out' }, 0.1)
          .from('.tape', { opacity: 0, y: -10, duration: 0.35, stagger: 0.08 }, 0.6);
       pst._tl = ptl; pst.setAttribute('data-play-once', '');
-      ScrollTrigger.create({ trigger: '.pst__stage', start: 'top 78%', once: true, onEnter: () => ptl.play() });
+      ScrollTrigger.create({ trigger: '.pst__stage', start: 'top 88%', once: true, onEnter: () => ptl.play() });
       gsap.fromTo('.pst__bgtype', { xPercent: 4 }, { xPercent: -42, ease: 'none', scrollTrigger: { trigger: pst, start: 'top bottom', end: 'bottom top', scrub: true } });
     }
 
@@ -137,7 +137,7 @@
     /* ---- Lime dot guide legs (positions read live every frame) ---- */
     if (!REDUCE) {
       LEGS.push({ type: 'roll', st: ScrollTrigger.create({ trigger: '.mq', start: 'top bottom', end: 'center 55%' }),
-        from: () => { const c = centerOf($('.cta-c')); return { x: c.x, y: c.y }; }, fromSize: () => 26,
+        from: () => { const r = $('.hero__cta').getBoundingClientRect(); return { x: r.left + 26, y: r.top + r.height / 2 }; }, fromSize: () => 10,
         to: () => { const d = nearestMqDot(); return d ? centerOf(d) : null; } });
       LEGS.push({ type: 'drop', st: ScrollTrigger.create({ trigger: panel, start: 'top 95%', end: 'top 50%' }),
         to: () => centerOf(knob), hide: knob });

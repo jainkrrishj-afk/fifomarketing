@@ -281,7 +281,7 @@
     requestAnimationFrame(f);
   }
   if ('IntersectionObserver' in window) {
-    const scrIO = new IntersectionObserver(en => en.forEach(e => { if (e.isIntersecting) { scramble(e.target); scrIO.unobserve(e.target); } }), { threshold: 0.6 });
+    const scrIO = new IntersectionObserver(en => en.forEach(e => { if (e.isIntersecting) { scramble(e.target); scrIO.unobserve(e.target); } }), { threshold: 0.25 });
     $$('main .lbl, footer .lbl').forEach(el => { if (!el.closest('.hero') && !el.classList.contains('np') && !el.closest('.lb') && !el.closest('.mon')) scrIO.observe(el); });
   }
 

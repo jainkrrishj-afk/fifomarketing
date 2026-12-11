@@ -60,9 +60,11 @@
   $$('[data-grid]').forEach(s => {
     const g = document.createElement('div'); g.className = 'gl'; g.setAttribute('aria-hidden', 'true');
     // hairlines + "+" registration marks where they meet the section edges + print crop marks
-    g.innerHTML = '<span></span>'.repeat(5) +
-      [0, 25, 50, 75, 100].map(x => '<i class="reg" style="left:' + x + '%;top:0"></i><i class="reg" style="left:' + x + '%;top:100%"></i>').join('') +
-      '<i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>';
+    // Hero: three faint column hairlines only. Other sections: hairlines and "+" marks at the edges only.
+    g.innerHTML = s.classList.contains('hero')
+      ? [25, 50, 75].map(x => '<span style="left:' + x + '%"></span>').join('')
+      : '<span style="left:0"></span><span style="left:calc(100% - 1px)"></span>' +
+        [0, 100].map(x => '<i class="reg" style="left:' + x + '%;top:0"></i><i class="reg" style="left:' + x + '%;top:100%"></i>').join('');
     s.prepend(g);
   });
 
@@ -119,7 +121,7 @@
     const id = top ? (top.dataset.nav || '') : '';
     if (id !== lastNav) { lastNav = id; navLinks.forEach(a => a.setAttribute('aria-current', String(a.dataset.sec === id))); if (id) SND.tick(); }
     const midId = mid ? mid.id || mid.tagName : '';
-    const pastHero = hero.getBoundingClientRect().bottom < innerHeight * 0.4;
+    const pastHero = hero.getBoundingClientRect().bottom < innerHeight * 0.1;   // hidden while the hero is on screen
     fwaShow(pastHero && !['showreel', 'contact', 'FOOTER', 'previews'].includes(midId) && !LBOX.open);
   }
 
@@ -156,11 +158,6 @@
     el.style.fontSize = '100px';
     const w = inner.offsetWidth, target = el.clientWidth;
     if (w > 0 && target > 0) el.style.fontSize = (100 * target / w * 0.998) + 'px';
-    // Showreel title: never taller than ~19% of the screen, so the frame has room
-    if (el.classList.contains('reel__title') && !isMob()) {
-      const max = innerHeight * 0.165 / 0.84;
-      if (parseFloat(el.style.fontSize) > max) el.style.fontSize = max + 'px';
-    }
   }
 
   /* ---------- 9. Hero lines (3 desktop, 4 mobile) ---------- */
@@ -178,9 +175,9 @@
   function fitHero() {
     const hls = $$('.hl', heroType);
     hls.forEach(fit);
-    const meta = $('.hero__meta').offsetHeight, foot = $('.hero__foot').offsetHeight;
+    const meta = 0, foot = $('.hero__foot').offsetHeight;
     const cs = getComputedStyle(hero);
-    const avail = innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - meta - foot - (isMob() ? 28 : 64);
+    const avail = innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - meta - foot - (isMob() ? 40 : 64);
     const total = heroType.offsetHeight;
     if (total > avail && avail > 120) { const k = avail / total; hls.forEach(h => { h.style.fontSize = (parseFloat(h.style.fontSize) * k) + 'px'; }); }
   }
@@ -368,7 +365,7 @@
   });
   function showHeroLens() {
     heroLens.build(); heroLens.rest(); heroLens.x = heroLens.tx; heroLens.y = heroLens.ty; heroLens.on = true;
-    gsap.fromTo(heroLens.lens, { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(50% at 50% 50%)', duration: REDUCE ? 0.01 : 0.7, ease: 'expo.out' });
+    gsap.fromTo(heroLens.lens, { clipPath: 'circle(0% at 50% 50%)' }, { clipPath: 'circle(50% at 50% 50%)', duration: REDUCE ? 0.01 : 0.6, ease: 'expo.out' });
     heroVar.cache();
   }
 
@@ -406,12 +403,12 @@
   /* ---------- 18. Preloader (≈1.5s) and hero intro ---------- */
   function heroIntro() {
     const lines = $$('.hl .fit-in', heroType);
-    const tl = gsap.timeline({ onComplete: showHeroLens });
-    if (REDUCE) { tl.from([heroType, '.hero [data-hin]', '.cta-c'], { opacity: 0, duration: 0.5 }); return; }
-    lines.forEach((l, i) => tl.from(l._chars, { yPercent: 118, duration: 0.85, ease: 'expo.out', stagger: 0.02 }, i * 0.07));
-    tl.from('.hero [data-hin]', { y: 12, opacity: 0, duration: 0.6, ease: 'expo.out', stagger: 0.04 }, 0.2)
-      .from('.cta-c', { scale: 0, duration: 0.7, ease: 'expo.out' }, 0.3)
-      .from('.hero .gl span', { scaleY: 0, duration: 0.9, ease: 'power3.inOut', stagger: 0.04 }, 0)
+    const tl = gsap.timeline();
+    if (REDUCE) { tl.from([heroType, '.hero [data-hin]'], { opacity: 0, duration: 0.5 }); tl.add(showHeroLens); return; }
+    lines.forEach((l, i) => tl.from(l._chars, { yPercent: 118, duration: 0.8, ease: 'expo.out', stagger: 0.015 }, i * 0.06));
+    tl.from('.hero [data-hin]', { y: 12, opacity: 0, duration: 0.8, ease: 'expo.out', stagger: 0.06 }, 0.2)
+      .from('.hero .gl span', { scaleY: 0, duration: 0.8, ease: 'power3.inOut', stagger: 0.05 }, 0)
+      .add(showHeroLens, 0.55)
       ;
   }
   function preloader(done) {
